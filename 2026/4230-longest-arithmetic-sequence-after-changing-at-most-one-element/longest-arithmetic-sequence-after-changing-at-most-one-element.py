@@ -1,53 +1,30 @@
 class Solution:
     def longestArithmetic(self, nums: List[int]) -> int:
+        diff = [b - a for a, b in zip(nums, nums[1:])]
+        m = len(diff)
 
-        diff = []
+        left = [1] * m
+        right = [1] * m
 
-        for i in range(1, len(nums)):
-            res = nums[i] - nums[i - 1]
-            diff.append(res)
-
-        cur = 1
-        left = [1]
-
-        for i in range(1, len(diff)):
+        for i in range(1, m):
             if diff[i] == diff[i - 1]:
-                cur += 1
-                left.append(cur)
-            else:
-                cur = 1
-                left.append(cur)
+                left[i] = left[i - 1] + 1
 
-        cur = 1
-        right = [1]
-        for i in range(len(diff) - 1, 0, -1):
-            if diff[i] == diff[i - 1]:
-                cur += 1
-                right.append(cur)
-            else:
-                cur = 1
-                right.append(cur)
-
-        right.reverse()
+        for i in range(m - 2, -1, -1):
+            if diff[i] == diff[i + 1]:
+                right[i] = right[i + 1] + 1
 
         ans = min(max(left) + 2, len(nums))
 
-        for i in range(len(diff) - 1):
+        for i in range(m - 1):
             total = diff[i] + diff[i + 1]
-            if total % 2 != 0:
+            if total % 2:
                 continue
+
             d = total // 2
+            L = left[i - 1] if i > 0 and diff[i - 1] == d else 0
+            R = right[i + 2] if i + 2 < m and diff[i + 2] == d else 0
 
-            L = R = 0
-
-            # Kiem tra ben trai
-            if i > 0 and diff[i - 1] == d:
-                L = left[i - 1]
-
-            # Kiem tra ben phai
-            if i + 2 < len(diff) and diff[i + 2] == d:
-                R = right[i + 2]
-
-            ans = max(ans, L + 2 + R + 1)
+            ans = max(ans, L + R + 3)
 
         return ans
